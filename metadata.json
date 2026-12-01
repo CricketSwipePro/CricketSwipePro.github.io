@@ -1,0 +1,6 @@
+{
+  "name": "CreaseMaster Cricket",
+  "description": "Offline stadium cricket game featuring realistic ball swing, spin physics, and intuitive swipe-based batting.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
