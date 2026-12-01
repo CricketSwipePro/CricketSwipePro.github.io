@@ -1,4 +1,6 @@
 import { StadiumConfig } from '../types/cricket';
+import heritageOvalImg from '../assets/images/stadium_heritage_oval_1796140799736.jpg';
+import marineLightsImg from '../assets/images/stadium_mumbai_lights_1796140799920.jpg';
 
 export const STADIUMS: StadiumConfig[] = [
   {
@@ -6,7 +8,7 @@ export const STADIUMS: StadiumConfig[] = [
     name: 'Heritage Oval',
     city: 'London',
     tagline: 'Golden afternoon light, lush green seamers paradise.',
-    imageUrl: '/src/assets/images/stadium_heritage_oval_1796140799736.jpg',
+    imageUrl: heritageOvalImg,
     pitchType: 'Green Seamer · High Swing',
     swingFactor: 1.28,
     spinFactor: 0.9,
@@ -27,7 +29,7 @@ export const STADIUMS: StadiumConfig[] = [
     name: 'Marine Lights Arena',
     city: 'Mumbai',
     tagline: 'Electric twilight floodlights and a lightning-fast batting deck.',
-    imageUrl: '/src/assets/images/stadium_mumbai_lights_1796140799920.jpg',
+    imageUrl: marineLightsImg,
     pitchType: 'True Bounce · Lightning Outfield',
     swingFactor: 0.92,
     spinFactor: 1.15,
