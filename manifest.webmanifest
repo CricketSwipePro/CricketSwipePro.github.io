@@ -1,0 +1,32 @@
+{
+  "id": "./",
+  "name": "Cricket Swipe Pro",
+  "short_name": "Cricket Pro",
+  "description": "Offline stadium cricket game featuring realistic ball swing, spin physics, and intuitive swipe-based batting.",
+  "theme_color": "#0B3B24",
+  "background_color": "#07130E",
+  "display": "standalone",
+  "orientation": "any",
+  "start_url": "./",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "./icons/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

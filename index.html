@@ -14,18 +14,466 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="Cricket Pro" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+    <link rel="icon" type="image/svg+xml" href="./icons/icon.svg" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href="./styles.css" />
   </head>
-  <body class="bg-[#07130E] text-slate-100 antialiased selection:bg-amber-500/30 selection:text-amber-200">
-    <div id="root"></div>
-    <script type="module" src="./src/main.tsx"></script>
+  <body>
+    <!-- LOBBY / TITLE VIEW -->
+    <div id="lobby-view">
+      <header class="topbar">
+        <span class="brand-wordmark">Cricket Swipe Pro</span>
+
+        <nav class="topnav" aria-label="Primary navigation">
+          <a href="#stadiums">Stadiums</a>
+          <a href="#formats">Formats</a>
+          <a href="#controls">Swipe Guide</a>
+        </nav>
+
+        <div class="topbar-actions">
+          <button type="button" id="btn-mute-lobby" class="btn btn-icon" aria-label="Toggle game sound">
+            <span id="mute-icon-lobby">Sound On</span>
+          </button>
+          <button type="button" id="btn-pwa-lobby" class="btn btn-outline">
+            Install Offline App
+          </button>
+        </div>
+      </header>
+
+      <main class="lobby-main">
+        <!-- Hero & Creator Locker -->
+        <section class="hero-grid">
+          <div class="hero-left">
+            <div>
+              <div class="hero-meta">
+                <span>Offline Ready</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>Realistic Swing &amp; Spin Physics</span>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>Best Score: <strong id="best-score-val" class="font-mono-score">0</strong></span>
+              </div>
+
+              <h1 class="hero-title">Read the seam. Swipe cleanly through the gap.</h1>
+
+              <p class="hero-subtitle">
+                Face 145 km/h outswingers, toe-crushing yorkers, and sharp turning googlies across three iconic stadiums. Runs offline anywhere in your browser or installed as an app.
+              </p>
+            </div>
+
+            <div class="hero-ctas">
+              <button type="button" id="btn-start-match" class="btn btn-primary">
+                <span>▶ Start Match</span>
+              </button>
+
+              <button type="button" id="btn-promo-hero" class="btn btn-promo">
+                <span id="promo-hero-label">Subscribe @asbeyond2k27 · Unlock Pro Perks</span>
+              </button>
+            </div>
+          </div>
+
+          <aside class="locker-card">
+            <div>
+              <div class="locker-kicker">
+                <span class="accent">Subscriber Bonus · YouTube</span>
+                <span id="locker-status" class="status">3 Perks Available</span>
+              </div>
+              <h2 class="locker-title">@asbeyond2k27 Locker</h2>
+              <p class="locker-desc">
+                Support the channel to unlock Golden Willow bat power, Hawk-Arc bounce predictor, and one Free-Hit wicket rescue per match.
+              </p>
+
+              <ul class="locker-list">
+                <li>
+                  <span>Golden Willow Pro Bat</span>
+                  <span class="font-mono-score" style="color:#fbbf24;font-size:0.75rem;">+18% Sweet Spot</span>
+                </li>
+                <li>
+                  <span>Hawk-Arc Ball Predictor</span>
+                  <span class="font-mono-score" style="color:#38bdf8;font-size:0.75rem;">Swing &amp; Turn Arc</span>
+                </li>
+                <li>
+                  <span>Free-Hit Shield</span>
+                  <span class="font-mono-score" style="color:#34d399;font-size:0.75rem;">1 Wicket Save</span>
+                </li>
+              </ul>
+            </div>
+
+            <button type="button" id="btn-promo-locker" class="btn btn-red" style="width:100%;">
+              <span id="locker-cta-label">Subscribe &amp; Claim Perks</span>
+            </button>
+          </aside>
+        </section>
+
+        <!-- Stadium Selector -->
+        <section id="stadiums">
+          <div class="section-head">
+            <h2 class="section-title">Select Stadium</h2>
+            <span class="section-note">Each ground changes swing, spin grip, bounce &amp; boundary size</span>
+          </div>
+
+          <div class="stadium-grid" id="stadium-grid">
+            <button type="button" class="stadium-card selected" data-stadium="heritage-oval">
+              <div class="stadium-media">
+                <img
+                  src="./images/stadium_heritage_oval.jpg"
+                  alt="Heritage Oval cricket stadium in London"
+                  onerror="this.style.display='none'"
+                />
+                <div class="stadium-scrim"></div>
+                <div class="stadium-caption">
+                  <div>
+                    <p class="stadium-city">London</p>
+                    <h3 class="stadium-name">Heritage Oval</h3>
+                  </div>
+                  <span class="selected-tag">Selected</span>
+                </div>
+              </div>
+              <div class="stadium-body">
+                <p class="stadium-tagline">Golden afternoon light, lush green seamers paradise.</p>
+                <div class="stadium-foot">
+                  <span>Green Seamer · High Swing</span>
+                  <span class="font-mono-score" style="color:#e2e8f0;">68m</span>
+                </div>
+              </div>
+            </button>
+
+            <button type="button" class="stadium-card" data-stadium="marine-lights">
+              <div class="stadium-media">
+                <img
+                  src="./images/stadium_mumbai_lights.jpg"
+                  alt="Marine Lights Arena cricket stadium in Mumbai"
+                  onerror="this.style.display='none'"
+                />
+                <div class="stadium-scrim"></div>
+                <div class="stadium-caption">
+                  <div>
+                    <p class="stadium-city">Mumbai</p>
+                    <h3 class="stadium-name">Marine Lights Arena</h3>
+                  </div>
+                  <span class="selected-tag">Selected</span>
+                </div>
+              </div>
+              <div class="stadium-body">
+                <p class="stadium-tagline">Electric twilight floodlights and a lightning-fast batting deck.</p>
+                <div class="stadium-foot">
+                  <span>True Bounce · Lightning Outfield</span>
+                  <span class="font-mono-score" style="color:#e2e8f0;">65m</span>
+                </div>
+              </div>
+            </button>
+
+            <button type="button" class="stadium-card" data-stadium="southern-bowl">
+              <div class="stadium-media">
+                <svg viewBox="0 0 400 225" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="sky-southern" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#0284C7" />
+                      <stop offset="100%" stop-color="#BAE6FD" />
+                    </linearGradient>
+                  </defs>
+                  <rect width="400" height="225" fill="url(#sky-southern)" />
+                  <circle cx="72" cy="46" r="22" fill="#FEF08A" opacity="0.9" />
+                  <path d="M 10 112 Q 200 62 390 112 L 390 128 L 10 128 Z" fill="#1E293B" />
+                  <path d="M 22 104 Q 200 52 378 104" fill="none" stroke="#E2E8F0" stroke-width="4" />
+                  <rect x="0" y="124" width="400" height="101" fill="#15803D" />
+                  <ellipse cx="200" cy="176" rx="175" ry="44" fill="#16A34A" stroke="#F8FAFC" stroke-width="2.5" />
+                  <polygon points="186,154 214,154 226,214 174,214" fill="#D6BA8A" />
+                  <line x1="184" y1="204" x2="216" y2="204" stroke="#FFFFFF" stroke-width="2" />
+                </svg>
+                <div class="stadium-scrim"></div>
+                <div class="stadium-caption">
+                  <div>
+                    <p class="stadium-city">Melbourne</p>
+                    <h3 class="stadium-name">Southern Bowl</h3>
+                  </div>
+                  <span class="selected-tag">Selected</span>
+                </div>
+              </div>
+              <div class="stadium-body">
+                <p class="stadium-tagline">Massive 76m boundaries, steep pace bounce, bright midday sun.</p>
+                <div class="stadium-foot">
+                  <span>Hard Deck · Steep Bounce</span>
+                  <span class="font-mono-score" style="color:#e2e8f0;">76m</span>
+                </div>
+              </div>
+            </button>
+          </div>
+        </section>
+
+        <!-- Match Format + Swipe Controls -->
+        <section id="formats" class="bottom-grid">
+          <div>
+            <h2 class="section-title" style="margin-bottom:0.85rem;">Match Format</h2>
+            <div class="format-grid" id="format-grid">
+              <button type="button" class="format-card" data-format="SUPER_OVER">
+                <div>
+                  <h3 class="format-title">Super Over</h3>
+                  <p class="format-meta font-mono-score">6 Balls · Target 18</p>
+                </div>
+                <p class="format-desc">One high-pressure over. Every swipe counts.</p>
+              </button>
+
+              <button type="button" class="format-card selected" data-format="T5_CHASE">
+                <div>
+                  <h3 class="format-title">5-Over Chase</h3>
+                  <p class="format-meta font-mono-score">30 Balls · Target 56</p>
+                </div>
+                <p class="format-desc">Build a partnership across pace and spin overs.</p>
+              </button>
+
+              <button type="button" class="format-card" data-format="ENDLESS_ARCADE">
+                <div>
+                  <h3 class="format-title">Endless Survival</h3>
+                  <p class="format-meta font-mono-score">3 Wickets · Unlimited Overs</p>
+                </div>
+                <p class="format-desc">Survive against escalating swing and spin variations.</p>
+              </button>
+            </div>
+          </div>
+
+          <div id="controls" class="guide-card">
+            <h2 class="section-title" style="font-size:1.3rem;">How to Bat</h2>
+            <div class="guide-grid">
+              <div><strong>Swipe Left / Up-Left:</strong> Cover Drive &amp; Cut</div>
+              <div><strong>Swipe Right / Up-Right:</strong> Pull, Hook &amp; Flick</div>
+              <div><strong>Fast Long Swipe:</strong> Lofted Six Attempt</div>
+              <div><strong>Swipe Down / Tap:</strong> Forward Defence</div>
+              <div><strong>Crease Buttons / Q, E:</strong> Shift Stance</div>
+              <div><strong>Desktop Keys:</strong> W / A / S / D / Space</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <!-- ACTIVE GAMEPLAY VIEW -->
+    <div id="game-view" class="game-shell hidden">
+      <header class="scoreboard-bar">
+        <div>
+          <div class="score-main">
+            <span id="hud-score" class="score-runs font-mono-score">0/0</span>
+            <span id="hud-overs" class="score-overs font-mono-score">(0.0 / 5)</span>
+          </div>
+          <div class="score-sub">
+            <span id="hud-stadium">Heritage Oval</span>
+            <span aria-hidden="true">·</span>
+            <span id="hud-sr" class="font-mono-score">SR 0</span>
+            <span id="hud-need-wrap">
+              <span aria-hidden="true">·</span>
+              <span id="hud-need" class="font-mono-score" style="color:#fbbf24;">Need 56 off 30b</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="over-tracker">
+          <div class="over-balls" id="hud-over-balls">
+            <span class="ball-box">–</span>
+            <span class="ball-box">–</span>
+            <span class="ball-box">–</span>
+            <span class="ball-box">–</span>
+            <span class="ball-box">–</span>
+            <span class="ball-box">–</span>
+          </div>
+          <p id="hud-delivery" class="delivery-label">5-Over Chase · Ready</p>
+        </div>
+
+        <div class="hud-actions">
+          <span id="hud-shield" class="shield-tag hidden">Shield Active</span>
+          <button type="button" id="btn-promo-hud" class="btn btn-red" style="padding:0.42rem 0.7rem;font-size:0.75rem;border-radius:0.5rem;">
+            Subscribe @asbeyond2k27
+          </button>
+          <button type="button" id="btn-pwa-hud" class="btn btn-outline">App</button>
+          <button type="button" id="btn-mute-hud" class="btn btn-icon" aria-label="Toggle sound">Sound</button>
+          <button type="button" id="btn-pause-hud" class="btn btn-icon" aria-label="Pause match">Pause</button>
+        </div>
+      </header>
+
+      <main class="stage-wrap">
+        <div class="canvas-frame">
+          <canvas id="cricket-canvas"></canvas>
+
+          <div class="crease-bar">
+            <div class="crease-controls">
+              <button type="button" id="btn-step-off" class="crease-btn">← Off</button>
+              <span style="font-size:0.6875rem;color:#94a3b8;padding:0 0.35rem;">Crease</span>
+              <button type="button" id="btn-step-leg" class="crease-btn">Leg →</button>
+            </div>
+            <div class="crease-hint">
+              Swipe anywhere to bat · Fast swipe to loft · Down to block
+            </div>
+          </div>
+
+          <!-- Pause Modal -->
+          <div id="pause-modal" class="modal-backdrop hidden" style="position:absolute;">
+            <div class="modal-card" style="max-width:23rem;">
+              <h2 class="font-display" style="margin:0;font-size:1.9rem;font-weight:700;color:#fff;">Match Paused</h2>
+              <p id="pause-subtitle" style="margin:0.35rem 0 1rem;font-size:0.75rem;color:#94a3b8;">Heritage Oval · 0/0</p>
+              <div style="display:flex;flex-direction:column;gap:0.625rem;">
+                <button type="button" id="btn-resume" class="btn btn-primary" style="width:100%;">Resume Match</button>
+                <button type="button" id="btn-restart" class="btn btn-outline" style="width:100%;padding:0.7rem;">Restart Match</button>
+                <button type="button" id="btn-exit-lobby" class="btn btn-outline" style="width:100%;padding:0.7rem;">Back to Stadium Lobby</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- YOUTUBE @asbeyond2k27 PROMOTION MODAL -->
+    <div id="promo-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="promo-title">
+      <div class="modal-card">
+        <div class="modal-head">
+          <div>
+            <p style="margin:0;font-size:0.75rem;font-weight:600;color:#fbbf24;">Creator Support · @asbeyond2k27</p>
+            <h2 id="promo-title" class="font-display" style="margin:0.25rem 0 0;font-size:1.85rem;font-weight:700;color:#fff;">
+              Subscribe &amp; Unlock Pro Batting Perks
+            </h2>
+          </div>
+          <button type="button" id="btn-close-promo" class="btn btn-icon" aria-label="Close">✕</button>
+        </div>
+
+        <p style="margin:0.65rem 0 1.1rem;font-size:0.875rem;line-height:1.55;color:#cbd5e1;">
+          Subscribe to <strong style="color:#fff;">@asbeyond2k27</strong> on YouTube to unlock permanent offline gameplay upgrades in Cricket Swipe Pro.
+        </p>
+
+        <div>
+          <div class="perk-row">
+            <div>
+              <p class="perk-title">Golden Willow Pro Bat</p>
+              <p class="perk-sub">+18% wider sweet-spot timing &amp; +12% loft power</p>
+            </div>
+            <button type="button" id="toggle-golden-bat" class="btn btn-outline">Locked</button>
+          </div>
+
+          <div class="perk-row">
+            <div>
+              <p class="perk-title">Hawk-Arc Ball Predictor</p>
+              <p class="perk-sub">Shows subtle dotted swing &amp; spin arc after bounce</p>
+            </div>
+            <button type="button" id="toggle-trajectory" class="btn btn-outline">Locked</button>
+          </div>
+
+          <div class="perk-row">
+            <div>
+              <p class="perk-title">Free-Hit Second Chance Shield</p>
+              <p class="perk-sub">Saves your first wicket once per match as a Free-Hit</p>
+            </div>
+            <button type="button" id="toggle-shield" class="btn btn-outline">Locked</button>
+          </div>
+        </div>
+
+        <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;">
+          <a
+            id="btn-visit-youtube"
+            href="https://youtube.com/@asbeyond2k27"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn btn-red"
+            style="flex:1;"
+          >
+            1. Subscribe on YouTube
+          </a>
+          <button type="button" id="btn-claim-perks" class="btn btn-primary" style="flex:1;" disabled>
+            2. Claim Pro Perks
+          </button>
+        </div>
+
+        <p id="promo-hint" style="margin:0.75rem 0 0;text-align:center;font-size:0.75rem;color:#94a3b8;">
+          Step 1 opens the channel in a new tab. Once subscribed, return here and tap Claim Pro Perks.
+        </p>
+      </div>
+    </div>
+
+    <!-- SCORECARD MODAL -->
+    <div id="scorecard-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card wide">
+        <div class="modal-head" style="border-bottom:1px solid #1e293b;padding-bottom:1rem;">
+          <div>
+            <p id="sc-stadium" style="margin:0;font-size:0.75rem;color:#94a3b8;">Heritage Oval · London</p>
+            <h2 id="sc-headline" class="font-display" style="margin:0.2rem 0 0;font-size:2.2rem;font-weight:800;color:#34d399;">
+              Victory!
+            </h2>
+          </div>
+          <div style="text-align:right;">
+            <div id="sc-score" class="font-mono-score" style="font-size:1.85rem;font-weight:700;color:#fff;">0/0</div>
+            <p id="sc-overs" class="font-mono-score" style="margin:0.15rem 0 0;font-size:0.75rem;color:#94a3b8;">Overs 0.0</p>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <p class="stat-label">Strike Rate</p>
+            <p id="sc-sr" class="stat-val">0</p>
+          </div>
+          <div class="stat-box">
+            <p class="stat-label">Fours</p>
+            <p id="sc-fours" class="stat-val" style="color:#34d399;">0</p>
+          </div>
+          <div class="stat-box">
+            <p class="stat-label">Sixes</p>
+            <p id="sc-sixes" class="stat-val" style="color:#fbbf24;">0</p>
+          </div>
+          <div class="stat-box">
+            <p class="stat-label">Best Hit</p>
+            <p id="sc-best" class="stat-val" style="color:#38bdf8;">—</p>
+          </div>
+        </div>
+
+        <div class="scorecard-split">
+          <div class="stat-box" style="display:flex;flex-direction:column;align-items:center;justify-content:center;padding:1rem;">
+            <p style="margin:0 0 0.5rem;font-size:0.75rem;font-weight:600;color:#cbd5e1;">360° Wagon Wheel</p>
+            <svg id="wagon-wheel-svg" viewBox="-110 -110 220 220" style="width:11rem;height:11rem;"></svg>
+            <div style="margin-top:0.5rem;display:flex;gap:0.75rem;font-size:0.6875rem;color:#94a3b8;">
+              <span style="color:#38bdf8;">1–3 Runs</span>
+              <span style="color:#34d399;">4s</span>
+              <span style="color:#fbbf24;">6s</span>
+            </div>
+          </div>
+
+          <div class="stat-box" style="text-align:left;padding:1rem;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:0.5rem;">
+              <span style="font-size:0.75rem;font-weight:600;color:#cbd5e1;">Innings Timeline</span>
+              <span id="sc-balls-count" style="font-size:0.6875rem;color:#64748b;">0 balls</span>
+            </div>
+            <div id="sc-timeline" class="timeline-list"></div>
+          </div>
+        </div>
+
+        <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;">
+          <button type="button" id="btn-play-again" class="btn btn-primary" style="flex:1;">Play Again</button>
+          <button type="button" id="btn-change-stadium" class="btn btn-outline" style="flex:1;padding:0.85rem;">Change Stadium / Format</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- PWA INSTALL INSTRUCTIONS MODAL -->
+    <div id="install-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+      <div class="modal-card" style="max-width:24rem;">
+        <div class="modal-head">
+          <h3 id="install-modal-title" class="font-display" style="margin:0;font-size:1.6rem;font-weight:700;color:#fff;">
+            Play Offline Anytime
+          </h3>
+          <button type="button" id="btn-close-install" class="btn btn-icon" aria-label="Close">✕</button>
+        </div>
+        <p id="install-modal-body" style="margin:0.75rem 0 1.25rem;font-size:0.875rem;line-height:1.55;color:#cbd5e1;">
+          Cricket Swipe Pro caches all stadiums, sound effects, and game physics locally via its Service Worker. Use your browser menu <strong>Install App / Add to Home Screen</strong> option to launch standalone offline.
+        </p>
+        <button type="button" id="btn-install-ok" class="btn btn-emerald" style="width:100%;padding:0.7rem;">Got It</button>
+      </div>
+    </div>
+
+    <!-- OFFLINE INDICATOR -->
+    <div id="offline-toast" class="offline-toast hidden">
+      <span>Offline Mode · Full Game Ready</span>
+    </div>
+
+    <script type="module" src="./app.js"></script>
   </body>
 </html>
-
