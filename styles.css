@@ -30,6 +30,9 @@ html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
   background-color: var(--bg-deep);
   color: var(--text-main);
   font-family: var(--font-sans);
@@ -58,18 +61,20 @@ a {
 /* Header / Top Bar Contract */
 .topbar {
   max-width: 72rem;
+  width: 100%;
   margin: 0 auto;
-  padding: 1rem 1.25rem;
+  padding: 0.85rem 1rem;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 2rem;
+  gap: 0.75rem 1rem;
   border-bottom: 1px solid rgba(30, 41, 59, 0.85);
 }
 
 .brand-wordmark {
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: 0.02em;
   color: #ffffff;
@@ -100,23 +105,26 @@ a {
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
   flex-shrink: 0;
+  max-width: 100%;
 }
 
 /* Main Lobby Layout */
 .lobby-main {
   max-width: 72rem;
+  width: 100%;
   margin: 0 auto;
-  padding: 2rem 1.25rem 3rem;
+  padding: 1.5rem 1rem 3rem;
   display: flex;
   flex-direction: column;
-  gap: 2.5rem;
+  gap: 2.25rem;
 }
 
 .hero-grid {
   display: grid;
-  gap: 2rem;
+  gap: 1.5rem;
+  min-width: 0;
 }
 
 .hero-left {
@@ -124,13 +132,14 @@ a {
   flex-direction: column;
   justify-content: space-between;
   gap: 1.5rem;
+  min-width: 0;
 }
 
 .hero-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.625rem;
+  gap: 0.5rem;
   font-size: 0.75rem;
   font-weight: 500;
   color: #34d399;
@@ -147,7 +156,7 @@ a {
 .hero-title {
   margin: 0.75rem 0 0;
   font-family: var(--font-display);
-  font-size: clamp(2.4rem, 5vw, 3.75rem);
+  font-size: clamp(2.15rem, 6vw, 3.75rem);
   font-weight: 800;
   line-height: 1.02;
   letter-spacing: -0.01em;
@@ -158,7 +167,7 @@ a {
 .hero-subtitle {
   margin: 0.9rem 0 0;
   max-width: 36rem;
-  font-size: 1rem;
+  font-size: 0.95rem;
   line-height: 1.6;
   color: var(--text-body);
 }
@@ -167,7 +176,7 @@ a {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.875rem;
+  gap: 0.75rem;
 }
 
 /* Buttons */
@@ -175,7 +184,7 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
+  gap: 0.45rem;
   border-radius: 0.75rem;
   font-weight: 600;
   font-size: 0.875rem;
@@ -185,6 +194,7 @@ a {
   text-decoration: none;
   white-space: nowrap;
   flex-shrink: 0;
+  max-width: 100%;
   transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
 }
 
@@ -192,7 +202,7 @@ a {
   background-color: var(--amber);
   color: #020617;
   font-weight: 700;
-  padding: 0.875rem 1.5rem;
+  padding: 0.85rem 1.4rem;
   box-shadow: 0 10px 25px rgba(245, 158, 11, 0.16);
 }
 
@@ -204,7 +214,8 @@ a {
   background-color: rgba(69, 10, 10, 0.45);
   border-color: rgba(239, 68, 68, 0.42);
   color: #fecaca;
-  padding: 0.875rem 1.25rem;
+  padding: 0.85rem 1.1rem;
+  font-size: 0.8125rem;
 }
 
 .btn-promo:hover {
@@ -231,7 +242,7 @@ a {
 .btn-emerald {
   background-color: var(--emerald-dark);
   color: #ffffff;
-  padding: 0.55rem 0.9rem;
+  padding: 0.5rem 0.8rem;
   font-size: 0.75rem;
   border-radius: 0.5rem;
 }
@@ -244,7 +255,8 @@ a {
   background-color: var(--surface);
   border-color: var(--border);
   color: var(--text-body);
-  padding: 0.5rem;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.75rem;
   border-radius: 0.5rem;
 }
 
@@ -257,7 +269,7 @@ a {
   background-color: rgba(15, 23, 42, 0.85);
   border-color: #334155;
   color: #e2e8f0;
-  padding: 0.55rem 0.9rem;
+  padding: 0.45rem 0.75rem;
   font-size: 0.75rem;
   border-radius: 0.5rem;
 }
@@ -275,7 +287,8 @@ a {
   border-radius: 1rem;
   border: 1px solid var(--border);
   background-color: var(--surface-soft);
-  padding: 1.5rem;
+  padding: 1.25rem;
+  min-width: 0;
 }
 
 .locker-kicker {
@@ -319,8 +332,9 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
   padding: 0.55rem 0;
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   color: #e2e8f0;
   border-bottom: 1px solid rgba(30, 41, 59, 0.8);
 }
@@ -335,7 +349,7 @@ a {
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem 0.75rem;
   margin-bottom: 1rem;
 }
 
@@ -357,6 +371,7 @@ a {
 .stadium-grid {
   display: grid;
   gap: 1.25rem;
+  min-width: 0;
 }
 
 .stadium-card {
@@ -370,6 +385,7 @@ a {
   padding: 0;
   color: inherit;
   cursor: pointer;
+  min-width: 0;
   transition: border-color 150ms ease, background-color 150ms ease;
 }
 
@@ -467,6 +483,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 0.5rem;
   border-top: 1px solid var(--border);
   padding-top: 0.65rem;
   font-size: 0.75rem;
@@ -477,6 +494,7 @@ a {
 .bottom-grid {
   display: grid;
   gap: 1.5rem;
+  min-width: 0;
 }
 
 .format-grid {
@@ -539,7 +557,7 @@ a {
   margin-top: 0.85rem;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.6rem 1rem;
+  gap: 0.6rem 0.9rem;
   font-size: 0.75rem;
   color: var(--text-body);
 }
@@ -550,7 +568,10 @@ a {
 
 /* Active Match View */
 .game-shell {
+  width: 100%;
+  max-width: 100%;
   height: 100vh;
+  height: 100dvh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -558,24 +579,25 @@ a {
 }
 
 .scoreboard-bar {
+  width: 100%;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem;
+  gap: 0.5rem 0.75rem;
   border-bottom: 1px solid var(--border);
   background-color: rgba(2, 6, 23, 0.96);
-  padding: 0.6rem 1.25rem;
+  padding: 0.5rem 0.75rem;
 }
 
 .score-main {
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
+  gap: 0.45rem;
 }
 
 .score-runs {
-  font-size: 1.65rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: #ffffff;
   line-height: 1;
@@ -591,7 +613,7 @@ a {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.45rem;
+  gap: 0.4rem;
   font-size: 0.7rem;
   color: var(--text-muted);
 }
@@ -656,8 +678,36 @@ a {
 
 .hud-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.4rem;
+  max-width: 100%;
+}
+
+.hud-promo-btn {
+  padding: 0.4rem 0.6rem;
+  font-size: 0.72rem;
+  border-radius: 0.5rem;
+}
+
+.hud-promo-short {
+  display: inline;
+}
+
+.hud-promo-full {
+  display: none;
+}
+
+@media (min-width: 480px) {
+  .hud-promo-short {
+    display: none;
+  }
+  .hud-promo-full {
+    display: inline;
+  }
+  .scoreboard-bar {
+    padding: 0.6rem 1.25rem;
+  }
 }
 
 .shield-tag {

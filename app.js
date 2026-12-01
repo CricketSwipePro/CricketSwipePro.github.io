@@ -670,9 +670,9 @@ const sim = {
   callout: null,
   crowdExcitement: 0,
   camX: 0,
-  camY: 2.95,
-  camZ: -6.4,
-  camTilt: 0.036,
+  camY: 2.5,
+  camZ: -4.9,
+  camTilt: 0.045,
   swipeActive: false,
   swipePoints: [],
   pendingShotProcessed: false,
@@ -724,7 +724,7 @@ function updateLobbyUI() {
     promoHeroLabel.textContent = '@asbeyond2k27 Pro Perks Active';
     lockerStatus.textContent = 'Unlocked';
     lockerCta.textContent = 'Manage Subscriber Perks';
-    hudPromoBtn.textContent = 'Pro Perks';
+    hudPromoBtn.innerHTML = '<span class="hud-promo-full">Pro Perks</span><span class="hud-promo-short">Perks</span>';
     hudPromoBtn.style.backgroundColor = 'rgba(245, 158, 11, 0.16)';
     hudPromoBtn.style.color = '#fcd34d';
     hudPromoBtn.style.borderColor = 'rgba(245, 158, 11, 0.45)';
@@ -733,7 +733,7 @@ function updateLobbyUI() {
     promoHeroLabel.textContent = 'Subscribe @asbeyond2k27 · Unlock Pro Perks';
     lockerStatus.textContent = '3 Perks Available';
     lockerCta.textContent = 'Subscribe & Claim Perks';
-    hudPromoBtn.textContent = 'Subscribe @asbeyond2k27';
+    hudPromoBtn.innerHTML = '<span class="hud-promo-full">Subscribe @asbeyond2k27</span><span class="hud-promo-short">@asbeyond2k27</span>';
     hudPromoBtn.style.backgroundColor = '';
     hudPromoBtn.style.color = '';
     hudPromoBtn.style.borderColor = '';
@@ -1111,10 +1111,10 @@ function gameLoop(now) {
   if (state.screen === 'PLAYING' && !state.promoOpen) {
     if (sim.crowdExcitement > 0) sim.crowdExcitement = Math.max(0, sim.crowdExcitement - dt * 0.7);
     if (sim.phase !== 'OUTFIELD_FLIGHT' && sim.phase !== 'BALL_RESULT') {
-      sim.camX += (sim.stanceX * 0.28 - sim.camX) * Math.min(1, dt * 6);
-      sim.camY += (2.95 - sim.camY) * Math.min(1, dt * 5);
-      sim.camZ += (-6.4 - sim.camZ) * Math.min(1, dt * 5);
-      sim.camTilt += (0.036 - sim.camTilt) * Math.min(1, dt * 5);
+      sim.camX += (sim.stanceX * 0.25 - sim.camX) * Math.min(1, dt * 10);
+      sim.camY += (2.5 - sim.camY) * Math.min(1, dt * 9);
+      sim.camZ += (-4.9 - sim.camZ) * Math.min(1, dt * 9);
+      sim.camTilt += (0.045 - sim.camTilt) * Math.min(1, dt * 9);
     }
 
     for (const fs of sim.flyingStumps) {
@@ -1214,10 +1214,10 @@ function gameLoop(now) {
       const ob = sim.outfieldBall;
       const outcome = stepOutfieldSimulation(ob, sim.fielders, stadium, dt);
 
-      sim.camX += (ob.x * 0.32 - sim.camX) * Math.min(1, dt * 4);
-      sim.camY += (Math.min(26, 7.5 + ob.distanceMeters * 0.28) - sim.camY) * Math.min(1, dt * 4);
-      sim.camZ += (Math.min(-14, ob.z - 40) - sim.camZ) * Math.min(1, dt * 4);
-      sim.camTilt += (0.34 - sim.camTilt) * Math.min(1, dt * 4);
+      sim.camX += (ob.x * 0.28 - sim.camX) * Math.min(1, dt * 4);
+      sim.camY += (Math.min(22, 8 + ob.distanceMeters * 0.24) - sim.camY) * Math.min(1, dt * 4);
+      sim.camZ += (Math.min(-14, ob.z - 34) - sim.camZ) * Math.min(1, dt * 4);
+      sim.camTilt += (0.22 - sim.camTilt) * Math.min(1, dt * 4);
 
       if (outcome.event === 'BOUNDARY_SIX') {
         sim.crowdExcitement = 1.0;
@@ -1251,8 +1251,12 @@ function gameLoop(now) {
   }
 
   // --- Render 2.5D Stadium Scene ---
-  const horizonY = height * 0.27;
-  const focal = Math.min(width, height) * 0.92;
+  const isOutfieldCam = sim.phase === 'OUTFIELD_FLIGHT' || sim.phase === 'BALL_RESULT';
+  const targetGroundHorizon = isOutfieldCam ? height * 0.22 : height * 0.28;
+  const groundHorizonY = targetGroundHorizon;
+  const focal = Math.max(360, Math.min(width * 1.12, height * 0.84));
+  const horizonOffset = groundHorizonY + focal * Math.tan(sim.camTilt);
+
   const project = (wx, wy, wz) => {
     const rx = wx - sim.camX;
     const ry = wy - sim.camY;
@@ -1261,99 +1265,107 @@ function gameLoop(now) {
     const sinT = Math.sin(sim.camTilt);
     const depth = rz * cosT - ry * sinT;
     const camUp = ry * cosT + rz * sinT;
-    if (depth <= 0.35) return null;
+    if (depth <= 0.6) return null;
     const scale = focal / depth;
-    return { sx: width * 0.5 + rx * scale, sy: horizonY - camUp * scale, scale };
+    return { sx: width * 0.5 + rx * scale, sy: horizonOffset - camUp * scale, scale, depth };
   };
 
   // Sky
-  const skyGrad = ctx.createLinearGradient(0, 0, 0, horizonY + 24);
+  const skyGrad = ctx.createLinearGradient(0, 0, 0, groundHorizonY + 12);
   skyGrad.addColorStop(0, stadium.skyTop);
   skyGrad.addColorStop(1, stadium.skyBottom);
   ctx.fillStyle = skyGrad;
-  ctx.fillRect(0, 0, width, horizonY + 24);
+  ctx.fillRect(0, 0, width, groundHorizonY + 12);
 
   if (stadium.isNight) {
     ctx.fillStyle = 'rgba(255,255,255,0.45)';
     for (let i = 0; i < 24; i++) {
-      ctx.fillRect(((i * 197) % 100) * 0.01 * width, ((i * 89) % 70) * 0.0028 * height, 1.5, 1.5);
+      ctx.fillRect(((i * 197) % 100) * 0.01 * width, ((i * 89) % 70) * 0.0024 * height, 1.5, 1.5);
     }
     for (const tx of [width * 0.14, width * 0.34, width * 0.66, width * 0.86]) {
       ctx.strokeStyle = '#334155';
       ctx.lineWidth = 4;
       ctx.beginPath();
-      ctx.moveTo(tx, horizonY - 4);
-      ctx.lineTo(tx, horizonY - 82);
+      ctx.moveTo(tx, groundHorizonY - 4);
+      ctx.lineTo(tx, groundHorizonY - 76);
       ctx.stroke();
       ctx.fillStyle = '#E0F2FE';
-      ctx.fillRect(tx - 16, horizonY - 92, 32, 12);
-      const beam = ctx.createLinearGradient(tx, horizonY - 84, tx, horizonY + 120);
+      ctx.fillRect(tx - 16, groundHorizonY - 86, 32, 12);
+      const beam = ctx.createLinearGradient(tx, groundHorizonY - 78, tx, groundHorizonY + 120);
       beam.addColorStop(0, 'rgba(186, 230, 253, 0.22)');
       beam.addColorStop(1, 'rgba(186, 230, 253, 0)');
       ctx.fillStyle = beam;
       ctx.beginPath();
-      ctx.moveTo(tx - 15, horizonY - 80);
-      ctx.lineTo(tx + 15, horizonY - 80);
-      ctx.lineTo(tx + 95, horizonY + 110);
-      ctx.lineTo(tx - 95, horizonY + 110);
+      ctx.moveTo(tx - 15, groundHorizonY - 74);
+      ctx.lineTo(tx + 15, groundHorizonY - 74);
+      ctx.lineTo(tx + 95, groundHorizonY + 110);
+      ctx.lineTo(tx - 95, groundHorizonY + 110);
       ctx.closePath();
       ctx.fill();
     }
   } else {
     const sunX = stadium.id === 'heritage-oval' ? width * 0.82 : width * 0.22;
-    const sunY = horizonY * 0.42;
-    const sunGlow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 95);
+    const sunY = groundHorizonY * 0.44;
+    const sunGlow = ctx.createRadialGradient(sunX, sunY, 6, sunX, sunY, 90);
     sunGlow.addColorStop(0, 'rgba(255, 251, 235, 0.95)');
     sunGlow.addColorStop(0.3, 'rgba(253, 224, 71, 0.38)');
     sunGlow.addColorStop(1, 'rgba(253, 224, 71, 0)');
     ctx.fillStyle = sunGlow;
     ctx.beginPath();
-    ctx.arc(sunX, sunY, 95, 0, Math.PI * 2);
+    ctx.arc(sunX, sunY, 90, 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Stands & Sightscreen
-  const standTop = horizonY - 38;
+  // Distant Stadium Tier Wall (strictly above groundHorizonY so pitch never overlaps stands!)
+  const standH = 38;
+  const standTop = groundHorizonY - standH;
   ctx.fillStyle = stadium.standColor;
-  ctx.fillRect(0, standTop, width, 42);
-  const sightW = Math.min(130, width * 0.16);
+  ctx.fillRect(0, standTop, width, standH);
+
+  // Sightscreen aligned with world center (x=0) at far boundary!
+  const sightCenterProj = project(0, 0, stadium.boundaryMeters + 6);
+  const sightScreenX = sightCenterProj ? sightCenterProj.sx : width * 0.5;
+  const sightW = Math.min(110, width * 0.22);
   ctx.fillStyle = '#F8FAFC';
-  ctx.fillRect(width * 0.5 - sightW * 0.5, horizonY - 34, sightW, 32);
+  ctx.fillRect(sightScreenX - sightW * 0.5, groundHorizonY - 32, sightW, 32);
   ctx.strokeStyle = '#94A3B8';
   ctx.lineWidth = 1;
-  ctx.strokeRect(width * 0.5 - sightW * 0.5, horizonY - 34, sightW, 32);
+  ctx.strokeRect(sightScreenX - sightW * 0.5, groundHorizonY - 32, sightW, 32);
 
   const crowdCols = Math.floor(width / 12);
   for (let r = 0; r < 3; r++) {
     for (let c = 0; c < crowdCols; c++) {
       const cx = c * 12 + (r % 2) * 5;
-      if (Math.abs(cx - width * 0.5) < sightW * 0.54) continue;
+      if (Math.abs(cx - sightScreenX) < sightW * 0.55) continue;
       const wave = sim.crowdExcitement > 0.05 ? Math.sin(now * 0.015 + c * 0.7) * 4 * sim.crowdExcitement : 0;
-      const cy = standTop + 10 + r * 10 - Math.abs(wave);
+      const cy = standTop + 9 + r * 10 - Math.abs(wave);
       ctx.fillStyle = (c + r) % 3 === 0 ? stadium.accentColor : (c + r) % 2 === 0 ? '#E2E8F0' : '#94A3B8';
       ctx.beginPath();
-      ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 2.2, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
-  // Turf
+  // Outfield Grass Base (strictly from groundHorizonY downward)
   ctx.fillStyle = stadium.turfDark;
-  ctx.fillRect(0, horizonY, width, height - horizonY);
-  const bandZ = [-45, -25, -10, 0, 8, 16, 25, 36, 48, 62, 78];
+  ctx.fillRect(0, groundHorizonY, width, height - groundHorizonY);
+
+  // Mowed Turf Stripes projected accurately below groundHorizonY
+  const bandZ = [-45, -25, -10, 0, 8, 16, 25, 36, 48, 62, 82, 110];
   for (let i = 0; i < bandZ.length - 1; i++) {
     const p1 = project(0, 0, bandZ[i]);
     const p2 = project(0, 0, bandZ[i + 1]);
     if (!p1 || !p2) continue;
-    const yTop = Math.max(horizonY, Math.min(height, p2.sy));
-    const yBot = Math.max(horizonY, Math.min(height, p1.sy));
+    const yTop = Math.max(groundHorizonY, Math.min(height, p2.sy));
+    const yBot = Math.max(groundHorizonY, Math.min(height, p1.sy));
     if (yBot > yTop && i % 2 === 0) {
       ctx.fillStyle = stadium.turfLight;
       ctx.fillRect(0, yTop, width, yBot - yTop);
     }
   }
 
-  const drawRing = (radius, stroke, lineW, dash = []) => {
+  // Stadium Perimeter Track & Boundary Oval
+  const drawRing = (radius, stroke, lineW, dash = [], fillStyle = null) => {
     ctx.save();
     ctx.strokeStyle = stroke;
     ctx.lineWidth = lineW;
@@ -1363,9 +1375,13 @@ function gameLoop(now) {
     for (let i = 0; i <= 72; i++) {
       const a = (i / 72) * Math.PI * 2;
       const pt = project(Math.sin(a) * radius, 0.02, Math.cos(a) * radius + 10);
-      if (!pt || pt.sy < horizonY) { started = false; continue; }
+      if (!pt || pt.sy < groundHorizonY) { started = false; continue; }
       if (!started) { ctx.moveTo(pt.sx, pt.sy); started = true; }
       else ctx.lineTo(pt.sx, pt.sy);
+    }
+    if (fillStyle) {
+      ctx.fillStyle = fillStyle;
+      ctx.fill();
     }
     ctx.stroke();
     ctx.restore();
@@ -1373,9 +1389,10 @@ function gameLoop(now) {
   drawRing(stadium.boundaryMeters, '#F8FAFC', 3.5);
   drawRing(27.5, 'rgba(255,255,255,0.28)', 1.5, [8, 8]);
 
-  // Pitch
-  const bl = project(-1.52, 0, -1.8);
-  const br = project(1.52, 0, -1.8);
+  // 22-Yard Clay Pitch (with safe near-plane clamping)
+  const nearZ = Math.max(sim.camZ + 1.1, -1.8);
+  const bl = project(-1.52, 0, nearZ);
+  const br = project(1.52, 0, nearZ);
   const tr = project(1.52, 0, PITCH_LENGTH + 1.8);
   const tl = project(-1.52, 0, PITCH_LENGTH + 1.8);
   if (bl && br && tr && tl) {
@@ -1423,7 +1440,7 @@ function gameLoop(now) {
   // Fielders
   for (const f of sim.fielders) {
     const fp = project(f.x, 0, f.z);
-    if (!fp || fp.sy < horizonY) continue;
+    if (!fp || fp.sy < groundHorizonY) continue;
     const hPx = Math.max(8, 1.72 * fp.scale);
     const wPx = Math.max(4, 0.45 * fp.scale);
     ctx.fillStyle = 'rgba(0,0,0,0.28)';
@@ -1594,12 +1611,12 @@ function gameLoop(now) {
 
   // Batter
   const batBase = project(sim.stanceX - 0.38, 0, 1.05);
-  if (batBase && sim.phase !== 'OUTFIELD_FLIGHT') {
-    const hPx = Math.max(60, 1.76 * batBase.scale);
-    const wPx = Math.max(20, 0.46 * batBase.scale);
+  if (batBase && batBase.sy >= groundHorizonY) {
+    const hPx = Math.max(14, 1.76 * batBase.scale);
+    const wPx = Math.max(5, 0.46 * batBase.scale);
     const isGolden = state.perks.isSubscribed && state.perks.goldenBatEnabled;
     ctx.save();
-    ctx.globalAlpha = 0.88;
+    ctx.globalAlpha = sim.phase === 'OUTFIELD_FLIGHT' ? 0.96 : 0.88;
     ctx.fillStyle = '#F8FAFC';
     ctx.fillRect(batBase.sx - wPx * 0.38, batBase.sy - hPx * 0.42, wPx * 0.32, hPx * 0.42);
     ctx.fillRect(batBase.sx + wPx * 0.06, batBase.sy - hPx * 0.42, wPx * 0.32, hPx * 0.42);
@@ -1607,10 +1624,10 @@ function gameLoop(now) {
     ctx.fillRect(batBase.sx - wPx * 0.44, batBase.sy - hPx * 0.78, wPx * 0.88, hPx * 0.38);
     ctx.fillStyle = isGolden ? '#D97706' : '#1E293B';
     ctx.beginPath();
-    ctx.arc(batBase.sx, batBase.sy - hPx * 0.9, wPx * 0.34, 0, Math.PI * 2);
+    ctx.arc(batBase.sx, batBase.sy - hPx * 0.9, Math.max(2.5, wPx * 0.34), 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = '#94A3B8';
-    ctx.lineWidth = 1.5;
+    ctx.lineWidth = Math.max(1, wPx * 0.05);
     ctx.stroke();
 
     let batRot = -0.35;
@@ -1624,22 +1641,24 @@ function gameLoop(now) {
       batReachY -= Math.cos(sim.swing.angleRad) * hPx * 0.16 * swingArc;
       if (swingArc > 0.25) {
         ctx.strokeStyle = isGolden ? 'rgba(245, 158, 11, 0.75)' : 'rgba(255, 255, 255, 0.55)';
-        ctx.lineWidth = isGolden ? 5 : 3;
+        ctx.lineWidth = Math.max(1.5, wPx * (isGolden ? 0.16 : 0.1));
         ctx.beginPath();
         ctx.arc(batBase.sx + wPx * 0.3, batBase.sy - hPx * 0.45, hPx * 0.42, -1.2, 1.2);
         ctx.stroke();
       }
     }
+    const handleW = Math.max(1.5, wPx * 0.16);
+    const bladeW = Math.max(4, wPx * 0.42);
     ctx.save();
     ctx.translate(batBase.sx + batReachX, batBase.sy + batReachY);
     ctx.rotate(batRot);
     ctx.fillStyle = '#0F172A';
-    ctx.fillRect(-3, -hPx * 0.24, 6, hPx * 0.18);
+    ctx.fillRect(-handleW * 0.5, -hPx * 0.24, handleW, hPx * 0.18);
     ctx.fillStyle = isGolden ? '#FBBF24' : '#E5C07B';
     ctx.strokeStyle = isGolden ? '#B45309' : '#92400E';
-    ctx.lineWidth = 1.5;
-    ctx.fillRect(-8, -hPx * 0.06, 16, hPx * 0.38);
-    ctx.strokeRect(-8, -hPx * 0.06, 16, hPx * 0.38);
+    ctx.lineWidth = Math.max(1, wPx * 0.04);
+    ctx.fillRect(-bladeW * 0.5, -hPx * 0.06, bladeW, hPx * 0.38);
+    ctx.strokeRect(-bladeW * 0.5, -hPx * 0.06, bladeW, hPx * 0.38);
     ctx.restore();
     ctx.restore();
   }
